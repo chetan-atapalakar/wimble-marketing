@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wimble – ನಿಮ್ಮ ದಿನವನ್ನು ಗೆಲ್ಲಿ</title>
+
+<style>
+:root{--ink:#15161F;--white:#FFFFFF;--grey:#6B6B6B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--ink)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* HERO + WATER */
+.hero{position:relative;background:var(--ink);padding-bottom:150px;overflow:hidden;touch-action:pan-y}
+.hero .wrap{position:relative;z-index:2}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px}
+.pill{font-size:13px;border:1px solid #fff5;padding:6px 13px;border-radius:99px}
+.hero-text{text-align:center;padding:64px 0 24px}
+h1{font-size:clamp(44px,12vw,92px);line-height:1;margin:0 0 18px;letter-spacing:-2.5px;font-weight:800}
+.hero-text p{font-size:clamp(16px,4vw,20px);color:#fffb;max-width:520px;margin:0 auto}
+.hero-text h1,.hero-text p{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.hero-text p{animation-delay:.2s}
+.water{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:200px;pointer-events:none;z-index:1}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+/* DROPPING CARD STACK */
+.stack{background:var(--white);color:var(--ink);height:calc(11 * 55svh + 110svh)}
+.stage{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden}
+.stage h2{margin:0;font-size:clamp(22px,6vw,34px);letter-spacing:-1px;text-align:center}
+.deck{position:relative;width:min(88vw,520px);height:min(54svh,380px)}
+.qcard{position:absolute;inset:0;border-radius:26px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px #15161F40;will-change:transform;transform:translateY(-130vh)}
+.qcard.dark{background:var(--ink);color:var(--white)}
+.qcard.light{background:var(--white);color:var(--ink);border:2px solid var(--ink)}
+.qcard .n{font-size:13px;font-weight:700;letter-spacing:2px;opacity:.55}
+.qcard .q{font-size:clamp(22px,6.4vw,34px);font-weight:800;line-height:1.18;letter-spacing:-.8px;margin:0}
+.count{font-size:14px;font-weight:700;letter-spacing:2px;color:var(--grey)}
+.stack.static{height:auto}
+.stack.static .stage{position:static;height:auto;padding:40px 0}
+.stack.static .deck{height:auto;display:grid;gap:14px}
+.stack.static .qcard{position:relative;transform:none;min-height:150px;gap:14px}
+
+/* TECH TOY AVATARS */
+.toysec{background:var(--ink);background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:32px 32px;padding:70px 0 50px}
+.toysec h2{font-size:clamp(28px,7vw,44px);letter-spacing:-1.2px;line-height:1.1;margin:0 0 30px;text-align:center}
+.rows{display:grid;gap:18px;max-width:720px;margin:0 auto}
+.row{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:24px;padding:12px 12px 14px}
+.avw{display:flex;justify-content:center;border-radius:18px;padding:6px 0}
+.av{width:110px;height:128px;overflow:visible;animation:bob 3s ease-in-out infinite}
+.av .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.av .ball{animation:pulse 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes pulse{50%{opacity:.45}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.box{border-radius:14px;padding:12px;font-size:14.5px;line-height:1.35}
+.box small{display:block;font:700 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:1.5px;margin-bottom:6px}
+.box.o{border:1.5px dashed #ffffff4d;color:#ffffffbf}
+.box.n{background:var(--white);color:var(--ink);font-weight:700;border-bottom:5px solid var(--c)}
+.box.n small{color:var(--c)}
+
+/* CLOSING */
+.close{background:var(--ink);text-align:center;padding:50px 0 60px}
+.close h2{font-size:clamp(28px,7.5vw,50px);letter-spacing:-1.5px;line-height:1.1;margin:0 auto 16px;max-width:760px}
+.close p{color:#fffb;margin:0 0 28px}
+.btn{display:inline-block;background:var(--white);color:var(--ink);padding:15px 28px;border-radius:14px;font-weight:700;text-decoration:none}
+footer{background:var(--ink);color:#fff8;text-align:center;font-size:14px;padding:0 0 36px}
+
+/* EARLY ACCESS */
+.early-access{
+  background:var(--white);
+  color:var(--ink);
+  padding:75px 20px 85px;
+  text-align:center;
+}
+
+.early-inner{
+  max-width:520px;
+  margin:0 auto;
+}
+
+.early-label{
+  display:inline-block;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2.5px;
+  color:var(--grey);
+  margin-bottom:18px;
+}
+
+.early-access h2{
+  font-size:clamp(38px,9vw,62px);
+  line-height:1.05;
+  letter-spacing:-2px;
+  margin:0 0 16px;
+  font-weight:800;
+}
+
+.early-access h2 span{
+  color:#85858D;
+}
+
+.early-description{
+  max-width:420px;
+  margin:0 auto 30px;
+  font-size:15px;
+  color:var(--grey);
+  line-height:1.7;
+}
+
+.early-form{
+  display:grid;
+  gap:12px;
+  text-align:left;
+}
+
+.early-form input,
+.early-form select{
+  width:100%;
+  min-height:54px;
+  padding:0 17px;
+  border:1px solid #E1E1E5;
+  border-radius:13px;
+  background:#F8F8FA;
+  color:var(--ink);
+  font:inherit;
+  font-size:14px;
+  outline:none;
+  transition:border-color .2s,background .2s;
+}
+
+.early-form input:focus,
+.early-form select:focus{
+  border-color:var(--ink);
+  background:var(--white);
+}
+
+.early-form input::placeholder{
+  color:#92929A;
+}
+
+.early-form button{
+  min-height:55px;
+  border:0;
+  border-radius:13px;
+  background:var(--ink);
+  color:var(--white);
+  font:inherit;
+  font-size:14px;
+  font-weight:750;
+  cursor:pointer;
+  transition:transform .2s,background .2s;
+}
+
+.early-form button:hover{
+  background:#30313B;
+  transform:translateY(-2px);
+}
+
+.early-form button:active{
+  transform:scale(.985);
+}
+
+.early-note{
+  font-size:11px;
+  color:#92929A;
+  margin-top:18px;
+}
+
+.early-success{
+  display:none;
+  margin-top:18px;
+  padding:16px;
+  border-radius:13px;
+  background:#F0F0F2;
+  color:var(--ink);
+  font-size:14px;
+}
+
+@media(max-width:480px){
+  .early-access{padding:65px 20px 75px}
+  .early-access h2{letter-spacing:-1.5px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="hero" id="hero">
+<div class="wrap">
+<nav>
+<span class="logo">Wimble</span>
+<span class="pill">ಆಂಡ್ರಾಯ್ಡ್‌ನಲ್ಲಿ ಶೀಘ್ರದಲ್ಲೇ</span>
+</nav>
+
+<div class="hero-text">
+<h1>ನಿಮ್ಮ ದಿನವನ್ನು ಗೆಲ್ಲಿ.</h1>
+<p>ನಿಮ್ಮ ಸಂಪೂರ್ಣ ದೈನಂದಿನ ಜೀವನಕ್ಕಾಗಿ ಒಂದೇ ಸರಳ ಆ್ಯಪ್. ನಿಮ್ಮ ಕೆಲಸಗಳ ನಡುವಿನ ಸಂಬಂಧವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ AI ಜೊತೆಗೆ.</p>
+</div>
+</div>
+<canvas class="water" id="water" aria-hidden="true"></canvas>
+</header>
+
+<main class="stack" id="stack">
+<div class="stage">
+<h2>ಇದು ನಿಮ್ಮ ಅನುಭವಕ್ಕೂ ಹತ್ತಿರವಾಗಿದೆಯೇ?</h2>
+<div class="deck" id="deck"></div>
+<div class="count" id="count">00 / 11</div>
+</div>
+</main>
+
+<section class="toysec">
+<div class="wrap">
+<h2>ಒಂದೇ ದಿನ. ಎರಡು ವಿಭಿನ್ನ ಅನುಭವಗಳು.</h2>
+<div class="rows" id="rows"></div>
+</div>
+</section>
+
+<section class="close">
+<div class="wrap">
+<h2>ನಿಮ್ಮ ದೈನಂದಿನ ಜೀವನ ಹೇಗೆ ಸಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ನಿಮ್ಮ ತಂತ್ರಜ್ಞಾನವೇ ಅರ್ಥಮಾಡಿಕೊಂಡರೆ ಹೇಗಿರುತ್ತದೆ?</h2>
+<p>ಕ್ಯಾಲೆಂಡರ್, ಟಿಪ್ಪಣಿಗಳು, ಮಾಡಬೇಕಾದ ಕೆಲಸಗಳು ಮತ್ತು ಹಣಕಾಸು — ಇವೆಲ್ಲವನ್ನೂ ಒಂದೇ AI ಮೂಲಕ Wimble ಸಂಪರ್ಕಿಸುತ್ತದೆ.</p>
+<a class="btn" href="#early-access">ಮುಂಚಿತ ಪ್ರವೇಶ ಪಡೆಯಿರಿ</a>
+</div>
+</section>
+
+<!-- EARLY ACCESS REGISTRATION -->
+<section class="early-access" id="early-access">
+  <div class="early-inner">
+
+    <span class="early-label">ತಂತ್ರಜ್ಞಾನದೊಂದಿಗೆ ಬದುಕುವ ಹೊಸ ವಿಧಾನ</span>
+
+    <h2>ಮೊದಲಿಗರಲ್ಲಿ<br><span>ನೀವೂ ಒಬ್ಬರಾಗಿ.</span></h2>
+
+    <p class="early-description">
+      ಹೊಸದೊಂದು ಅನುಭವ ರೂಪುಗೊಳ್ಳುತ್ತಿದೆ.
+      Wimbleಗೆ ಮುಂಚಿತ ಪ್ರವೇಶ ಪಡೆಯಿರಿ.
+      ದೈನಂದಿನ ಜೀವನವನ್ನು ಒಂದೇ ಸಂಪರ್ಕಿತ ವ್ಯವಸ್ಥೆಯಲ್ಲಿ
+      ನಿರ್ವಹಿಸುವ ಹೊಸ ವಿಧಾನವನ್ನು ಮೊದಲು ಅನುಭವಿಸಿ.
+    </p>
+
+    <form
+      class="early-form"
+      action="https://formsubmit.co/chetanatapalakar@gmail.com"
+      method="POST"
+    >
+
+      <input type="hidden" name="_subject" value="New Wimble Early Access Registration">
+
+      <input type="hidden" name="_template" value="table">
+
+      <input type="hidden" name="_captcha" value="false">
+
+      <!-- Spam protection -->
+      <input type="text" name="_honey" style="display:none">
+
+      <input
+        type="text"
+        name="Name"
+        placeholder="ನಿಮ್ಮ ಹೆಸರು"
+        autocomplete="name"
+        maxlength="100"
+        required
+      >
+
+      <input
+        type="email"
+        name="Email"
+        placeholder="ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸ"
+        autocomplete="email"
+        maxlength="254"
+        required
+      >
+
+      <select name="Category" required>
+        <option value="" disabled selected>ನಿಮ್ಮನ್ನು ಯಾವುದು ಉತ್ತಮವಾಗಿ ವಿವರಿಸುತ್ತದೆ?</option>
+        <option value="Student">ವಿದ್ಯಾರ್ಥಿ</option>
+        <option value="Working Professional">ಉದ್ಯೋಗಿ</option>
+        <option value="Entrepreneur">ಉದ್ಯಮಿ</option>
+        <option value="Creator">ಸೃಜನಶೀಲ ವ್ಯಕ್ತಿ</option>
+        <option value="Other">ಇತರೆ</option>
+      </select>
+
+      <button type="submit">
+        ಮುಂಚಿತ ಪ್ರವೇಶ ಪಡೆಯಿರಿ &nbsp; ↗
+      </button>
+
+    </form>
+
+    <p class="early-note">
+      ಅನಗತ್ಯ ಇಮೇಲ್‌ಗಳಿಲ್ಲ. Wimble ಸಿದ್ಧವಾದಾಗ ನಿಮಗೆ ಆಹ್ವಾನ ಕಳುಹಿಸುತ್ತೇವೆ.
+    </p>
+
+  </div>
+</section>
+
+<footer>© 2026 WimbleOrg</footer>
+
+<script>
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---- water in a drum: springs + slosh ---- */
+var cv=document.getElementById("water"),cx=cv.getContext("2d"),hero=document.getElementById("hero");
+var W,HH,N,h,v,L,R,tilt=0,tv=0,T=0,vis=true,running=false,asked=0,lx=null,gx=0,lastShake=0;
+
+function size(){
+  var d=Math.min(devicePixelRatio||1,2);
+  W=cv.clientWidth;
+  HH=cv.clientHeight;
+  cv.width=W*d;
+  cv.height=HH*d;
+  cx.setTransform(d,0,0,d,0,0);
+  N=Math.max(40,Math.round(W/7));
+  h=new Float32Array(N+1);
+  v=new Float32Array(N+1);
+  L=new Float32Array(N+1);
+  R=new Float32Array(N+1);
+}
+
+function splash(x,p){
+  var c=Math.round(x/W*N);
+  for(var k=-4;k<=4;k++){
+    var j=c+k;
+    if(j>=0&&j<=N)v[j]+=p*(1-Math.abs(k)/5)
+  }
+}
+
+function step(){
+  var i,p;
+  for(i=0;i<=N;i++){
+    v[i]+=-.02*h[i]-.03*v[i];
+    h[i]+=v[i];
+    if(h[i]>70)h[i]=70;
+    if(h[i]<-70)h[i]=-70
+  }
+
+  for(p=0;p<2;p++){
+    for(i=0;i<=N;i++){
+      L[i]=i>0?.2*(h[i]-h[i-1]):0;
+      R[i]=i<N?.2*(h[i]-h[i+1]):0;
+      if(i>0)v[i-1]+=L[i];
+      if(i<N)v[i+1]+=R[i]
+    }
+    for(i=0;i<=N;i++){
+      if(i>0)h[i-1]+=L[i];
+      if(i<N)h[i+1]+=R[i]
+    }
+  }
+
+  tv=Math.max(-8,Math.min(8,tv));
+  tv+=-.012*tilt-.035*tv;
+  tilt=Math.max(-60,Math.min(60,tilt+tv));
+}
+
+function layer(alpha,ph,f){
+  cx.globalAlpha=alpha;
+  cx.beginPath();
+  cx.moveTo(0,HH);
+
+  for(var i=0;i<=N;i++){
+    var fr=i/N,a=fr*6.2832;
+    var idle=7*Math.sin(a*1.5+T*1.4+ph)+4*Math.sin(a*3.2-T*2.1+ph);
+    var y=HH-70-idle-h[i]*f-tilt*f*(fr-.5)*2;
+    cx.lineTo(fr*W,Math.max(y,0));
+  }
+
+  cx.lineTo(W,HH);
+  cx.closePath();
+  cx.fillStyle="#fff";
+  cx.fill();
+}
+
+function draw(){
+  cx.clearRect(0,0,W,HH);
+  layer(.35,1.7,.7);
+  layer(1,0,1)
+}
+
+function loop(ts){
+  if(!vis){running=false;return}
+  T=ts/1000;
+  step();
+  draw();
+  requestAnimationFrame(loop)
+}
+
+size();
+
+if(reduce){
+  draw()
+}else{
+  addEventListener("resize",size);
+
+  new IntersectionObserver(function(e){
+    vis=e[0].isIntersecting;
+    if(vis&&!running){
+      running=true;
+      requestAnimationFrame(loop)
+    }
+  }).observe(hero);
+
+  function ask(){
+    if(!asked&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){
+      asked=1;
+      DeviceMotionEvent.requestPermission().catch(function(){})
+    }
+  }
+
+  hero.addEventListener("pointerdown",function(e){
+    ask();
+    splash(e.clientX-cv.getBoundingClientRect().left,-16)
+  });
+
+  hero.addEventListener("pointermove",function(e){
+    var x=e.clientX-cv.getBoundingClientRect().left;
+    if(lx!==null){
+      var dx=x-lx;
+      tv+=Math.max(-3,Math.min(3,dx*.06));
+      splash(x,Math.max(-8,Math.min(8,dx*.2)))
+    }
+    lx=x
+  });
+
+  hero.addEventListener("pointerleave",function(){lx=null});
+
+  addEventListener("devicemotion",function(e){
+    var a=e.accelerationIncludingGravity;
+    if(!a||a.x==null)return;
+    gx=gx*.85+a.x*.15;
+    var ax=a.x-gx;
+    tv+=Math.max(-6,Math.min(6,-ax*.25));
+    var m=Math.abs(ax)+Math.abs(a.y||0),now=performance.now();
+    if(m>14&&now-lastShake>120){
+      lastShake=now;
+      splash(Math.random()*W,(Math.random()<.5?-1:1)*Math.min(m,40)*.5)
+    }
+  });
+}
+
+/* ---- question cards ---- */
+var qs=[
+"AI ಬಹುತೇಕ ಎಲ್ಲ ಪ್ರಶ್ನೆಗಳಿಗೂ ಉತ್ತರಿಸಬಲ್ಲದು. ಆದರೆ ನಿಮ್ಮ ಎಲ್ಲ ಕೆಲಸಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಸಹಾಯ ಮಾಡಬಲ್ಲದೇ?",
+"ಒಬ್ಬ ವ್ಯಕ್ತಿಯ ದೈನಂದಿನ ಜೀವನಕ್ಕೆ ಎಷ್ಟು ಆ್ಯಪ್‌ಗಳು ಬೇಕು?",
+"ನಾವು ಯಾವಾಗಲೂ ಯೋಜನೆ ಮಾಡುತ್ತೇವೆ. ಆದರೂ ಕೆಲಸಗಳು ಏಕೆ ಬಾಕಿ ಉಳಿಯುತ್ತವೆ?",
+"ನಿಮ್ಮ ಡಿಜಿಟಲ್ ಗೊಂದಲವನ್ನು ನಿರ್ವಹಿಸುವವರು ಯಾರು?",
+"ಸರಳವಾಗಿರಬೇಕಾದದ್ದು ಇಷ್ಟೊಂದು ಸಂಕೀರ್ಣವಾಗಿರುವುದೇಕೆ?",
+"ನಿಮ್ಮ ದೈನಂದಿನ ಜೀವನದ ಕೆಲಸಗಳು ಎಷ್ಟು ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಹರಡಿಕೊಂಡಿವೆ?",
+"ಒಬ್ಬ ವ್ಯಕ್ತಿಗೆ ನಿಜವಾಗಿಯೂ ಎಷ್ಟು ಡಿಜಿಟಲ್ ಸಾಧನಗಳು ಬೇಕು?",
+"ನಿಮ್ಮ ಆ್ಯಪ್‌ಗಳು ಒಂದಕ್ಕೊಂದು ಸಂಪರ್ಕ ಹೊಂದಿವೆಯೇ?",
+"ನಿಮ್ಮ ಕೆಲಸಗಳ ನಡುವಿನ ಸಂಬಂಧವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವವರು ಯಾರು?",
+"ನಿಮ್ಮ ತಂತ್ರಜ್ಞಾನ ನಿಮ್ಮ ಜೀವನದ ವೇಗಕ್ಕೆ ಹೊಂದಿಕೊಳ್ಳುತ್ತಿದೆಯೇ?",
+"ಪ್ರತಿಯೊಂದು ಆ್ಯಪ್‌ಗೂ ನಿಮ್ಮ ಗಮನವೇ ಏಕೆ ಬೇಕು?"
+];
+
+var QN=qs.length,deck=document.getElementById("deck"),stack=document.getElementById("stack"),count=document.getElementById("count"),cards=[];
+
+function pad(x){return (x<10?"0":"")+x}
+
+qs.forEach(function(t,i){
+  var c=document.createElement("div");
+  c.className="qcard "+(i%2?"light":"dark");
+  c.style.zIndex=i+1;
+  c.innerHTML='<span class="n">'+pad(i+1)+' / '+QN+'</span><p class="q"></p>';
+  c.querySelector(".q").textContent=t;
+  deck.appendChild(c);
+  cards.push(c);
+});
+
+function bounce(t){
+  var n=7.5625,d=2.75;
+  if(t<1/d)return n*t*t;
+  if(t<2/d){t-=1.5/d;return n*t*t+.75}
+  if(t<2.5/d){t-=2.25/d;return n*t*t+.9375}
+  t-=2.625/d;
+  return n*t*t+.984375
+}
+
+var ticking=false;
+
+function update(){
+  ticking=false;
+  var r=stack.getBoundingClientRect(),total=stack.offsetHeight-innerHeight;
+  var prog=Math.min(Math.max(-r.top/total,0),1),p=prog*(QN+.3),H=innerHeight;
+
+  cards.forEach(function(c,i){
+    var t=Math.min(Math.max(p-i,0),1),cov=Math.min(Math.max(p-i-1,0),4);
+    var y=(bounce(t)-1)*H-12*cov,rot=(i%2?1:-1)*1.6*t;
+    c.style.transform="translateY("+y+"px) scale("+(1-.035*cov)+") rotate("+rot+"deg)";
+  });
+
+  count.textContent=pad(Math.min(QN,Math.ceil(p)))+" / "+QN;
+}
+
+function req(){
+  if(!ticking){
+    ticking=true;
+    requestAnimationFrame(update)
+  }
+}
+
+if(reduce){
+  stack.classList.add("static");
+  count.style.display="none"
+}else{
+  addEventListener("scroll",req,{passive:true});
+  addEventListener("resize",req);
+  update()
+}
+
+/* ---- 3D tech toy avatars ---- */
+var P={
+  v:["#A78BFF","#7C5CFF","#4B2FD1","#7C5CFF59"],
+  a:["#FFD27A","#FFB020","#C97A00","#FFB02059"],
+  w:["#FFFFFF","#E6E6F0","#A9A9BC","#FFFFFF33"]
+};
+
+var cols=["v","a","w","v","a","w","v"];
+
+var icons=[
+'<path d="M50 94h20v15H50zM50 99h20M55 91v5M65 91v5"/>',
+'<circle cx="60" cy="101" r="8"/><path d="M56 101l3 3 6-6"/>',
+'<path d="M52 92h16v18H52zM56 98h8M56 103h8M56 107h4"/>',
+'<circle cx="60" cy="101" r="8"/><path d="M60 96v5l4 3"/>',
+'<text x="60" y="108" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" stroke="none">₹</text>',
+'<path d="M52 95l2 2 3-3M60 96h9M52 102l2 2 3-3M60 103h9M52 109l2 2 3-3M60 110h9"/>',
+'<rect x="52" y="93" width="7" height="7" rx="2" fill="#fff"/><rect x="61" y="93" width="7" height="7" rx="2" fill="#fff"/><rect x="52" y="102" width="7" height="7" rx="2" fill="#fff"/><rect x="61" y="102" width="7" height="7" rx="2" fill="#fff"/>'
+];
+
+function avatar(i,c){
+  var L="l"+i,Rr="r"+i;
+
+  return '<svg class="av" style="animation-delay:'+(i*.3)+'s" viewBox="0 0 120 140" aria-hidden="true"><defs>'+
+  '<linearGradient id="'+L+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient>'+
+  '<radialGradient id="'+Rr+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[2]+'"/></radialGradient></defs>'+
+  '<ellipse cx="60" cy="132" rx="34" ry="6" fill="#000" opacity=".35"/>'+
+  '<path d="M60 36V24" stroke="'+c[2]+'" stroke-width="4" stroke-linecap="round"/><circle class="ball" cx="60" cy="17" r="8" fill="url(#'+Rr+')"/>'+
+  '<circle cx="19" cy="90" r="9" fill="url(#'+Rr+')"/><circle cx="101" cy="90" r="9" fill="url(#'+Rr+')"/>'+
+  '<rect x="30" y="44" width="72" height="84" rx="22" fill="'+c[2]+'"/><rect x="24" y="36" width="72" height="84" rx="22" fill="url(#'+L+')"/>'+
+  '<ellipse cx="45" cy="48" rx="19" ry="7" fill="#fff" opacity=".4" transform="rotate(-18 45 48)"/>'+
+  '<rect x="34" y="46" width="52" height="34" rx="12" fill="#15161F"/><circle class="eye" cx="48" cy="60" r="5" fill="'+c[0]+'"/><circle class="eye" cx="72" cy="60" r="5" fill="'+c[0]+'"/>'+
+  '<path d="M54 70q6 5 12 0" stroke="'+c[0]+'" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+  '<rect x="40" y="86" width="40" height="28" rx="9" fill="#15161F" opacity=".55"/>'+
+  '<g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</g></svg>';
+}
+
+var pairs=[
+["ಈವೆಂಟ್ ಸೇರಿಸಲು ಕ್ಯಾಲೆಂಡರ್ ತೆರೆಯುವುದು","AIಗೆ ಹೀಗೆ ಹೇಳಿ: “ಶುಕ್ರವಾರ ಸಂಜೆ 4 ಗಂಟೆಗೆ ನನ್ನ ಮೀಟಿಂಗ್ ನಿಗದಿಪಡಿಸು.”"],
+["ಕೆಲಸ ಸೇರಿಸಲು ಪ್ರತ್ಯೇಕ ಟಾಸ್ಕ್ ಆ್ಯಪ್ ತೆರೆಯುವುದು","ಹೀಗೆ ಹೇಳಿ: “ನಾಳೆ ನನ್ನ ಅಸೈನ್‌ಮೆಂಟ್ ಸಲ್ಲಿಸಲು ನೆನಪಿಸು.”"],
+["ಒಂದು ಆಲೋಚನೆಯನ್ನು ಉಳಿಸಲು ನೋಟ್‌ಗಳ ಆ್ಯಪ್‌ಗೆ ಹೋಗುವುದು","Wimbleಗೆ ಹೀಗೆ ಹೇಳಿ: “ಈ ಆಲೋಚನೆಯನ್ನು ನನ್ನ ಟಿಪ್ಪಣಿಗಳಲ್ಲಿ ಉಳಿಸು.”"],
+["ನಿಮ್ಮ ದಿನದ ವೇಳಾಪಟ್ಟಿಯನ್ನು ನೀವೇ ಸಿದ್ಧಪಡಿಸುವುದು","ಹೀಗೆ ಕೇಳಿ: “ನನ್ನ ದಿನವನ್ನು ವ್ಯವಸ್ಥಿತವಾಗಿ ಯೋಜಿಸಲು ಸಹಾಯ ಮಾಡು.”"],
+["ಖರ್ಚುಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಹಣಕಾಸಿನ ಆ್ಯಪ್ ತೆರೆಯುವುದು","ಹೀಗೆ ಕೇಳಿ: “ಈ ತಿಂಗಳ ನನ್ನ ಖರ್ಚುಗಳನ್ನು ವಿಶ್ಲೇಷಿಸು.”"],
+["ಚೆಕ್‌ಲಿಸ್ಟ್ ಅನ್ನು ಕೈಯಾರೆ ಸಿದ್ಧಪಡಿಸುವುದು","ಹೀಗೆ ಹೇಳಿ: “ನನಗಾಗಿ ದಿನಸಿ ಖರೀದಿಯ ಪಟ್ಟಿಯನ್ನು ಸಿದ್ಧಪಡಿಸು.”"],
+["ಹಲವಾರು ಆ್ಯಪ್‌ಗಳ ನಡುವೆ ಪದೇಪದೇ ಬದಲಾಯಿಸುವುದು","ನಿಮ್ಮ ದೈನಂದಿನ ಕೆಲಸಗಳನ್ನು ಒಂದೇ ಸಂಪರ್ಕಿತ ವ್ಯವಸ್ಥೆಯಲ್ಲಿ ನಿರ್ವಹಿಸಿ."]
+];
+
+var rows=document.getElementById("rows");
+
+pairs.forEach(function(p,i){
+  var c=P[cols[i]],r=document.createElement("div");
+  r.className="row";
+  r.style.setProperty("--c",c[2]);
+
+  r.innerHTML='<div class="avw" style="background:radial-gradient(circle at 50% 60%,'+c[3]+',transparent 68%)">'+avatar(i,c)+'</div>'+
+  '<div class="cols"><div class="box o"><small>ಇದರ ಬದಲಿಗೆ…</small><span></span></div><div class="box n"><small>ಹೀಗೆ ಮಾಡಿದರೆ ಹೇಗೆ…</small><span></span></div></div>';
+
+  var s=r.querySelectorAll("span");
+  s[0].textContent=p[0];
+  s[1].textContent=p[1];
+  rows.appendChild(r);
+});
+</script>
+
+</body>
+</html>
